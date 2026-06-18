@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-api
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: inventory-api
+
+  template:
+    metadata:
+      labels:
+        app: inventory-api
+
+    spec:
+      containers:
+      - name: inventory-api
+
+        image: YOUR_GITLAB_REGISTRY_IMAGE
+
+        ports:
+        - containerPort: 3000
+
+        env:
+        - name: DB_HOST
+          value: postgres
+
+        - name: DB_USER
+          value: inventory
+
+        - name: DB_PASSWORD
+          value: inventory123
+
+        - name: DB_NAME
+          value: inventorydb
+
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 20
+          periodSeconds: 10
